@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>排序算法可视化复习</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>排序算法可视化复习</h1>
+    <div class="header-right">
+      <a href="comparison.html">综合对比 →</a>
+      <button data-theme-toggle>主题</button>
+    </div>
+  </header>
+  <main class="app-main">
+    <div class="info-section">
+      <h2>项目说明</h2>
+      <div class="info-body">
+        <p>本项目用纯 HTML/CSS/JS 实现 10 种常见排序算法的<strong>动态可视化</strong>，并配以 C 语言源码、复杂度对比、优缺点分析。每个算法独立成页，便于单独复习。</p>
+        <p>所有动画步骤都对应真实 C 代码执行，步骤可前进/后退/单步控制。</p>
+        <p style="margin-top:8px;">
+          <a href="comparison.html" class="tag good" style="font-size:14px;padding:6px 14px;">→ 进入综合对比页（10 算法一屏对比）</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <h2>10 种排序算法</h2>
+      <div class="info-body">
+        <div id="algo-cards" class="algo-cards"></div>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <h2>复杂度速览</h2>
+      <div class="info-body" style="overflow-x:auto;">
+        <table class="complexity-table" id="quick-table">
+          <thead>
+            <tr>
+              <th>算法</th><th>最好</th><th>平均</th><th>最坏</th><th>空间</th><th>稳定</th><th>原地</th>
+            </tr>
+          </thead>
+          <tbody id="quick-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <h2>使用建议</h2>
+      <div class="info-body">
+        <ul>
+          <li>每个算法页：左侧动画 + 右侧 C 代码 + 底部说明</li>
+          <li>动画控件：▶ 播放 / ⏸ 暂停 / ⏭ 单步 / ⏮ 后退 / ⟳ 重置 / 速度滑块</li>
+          <li>可输入自定义数组（如 <code>5,2,8,1,3</code>）或随机生成</li>
+          <li>综合对比页：摘要表可排序、复杂度曲线、竞赛模式、决策指南</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+  <script src="assets/js/algorithms.js"></script>
+  <script>
+    const cardsEl = document.getElementById('algo-cards');
+    cardsEl.innerHTML = window.ALGO_META.map(m => `
+      <a class="algo-card" href="algorithms/${m.id}.html">
+        <h3>${m.cn}</h3>
+        <div class="en-name">${m.en}</div>
+        <div class="complexity">${m.avg} · 空间 ${m.space}</div>
+        <div style="margin-top:6px;font-size:12px;color:var(--text-muted);">${m.use}</div>
+      </a>
+    `).join('');
+    const tbody = document.getElementById('quick-tbody');
+    tbody.innerHTML = window.ALGO_META.map(m => `
+      <tr>
+        <td><a href="algorithms/${m.id}.html">${m.cn}</a></td>
+        <td>${m.best}</td>
+        <td>${m.avg}</td>
+        <td>${m.worst}</td>
+        <td>${m.space}</td>
+        <td>${m.stable ? '<span class="tag good">是</span>' : '<span class="tag bad">否</span>'}</td>
+        <td>${m.inPlace ? '<span class="tag good">是</span>' : '<span class="tag bad">否</span>'}</td>
+      </tr>
+    `).join('');
+    document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+    });
+  </script>
+</body>
+</html>

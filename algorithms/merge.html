@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>归并排序 — 排序算法可视化</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1><a href="../index.html">←</a> 归并排序 <span style="color:var(--text-muted);font-size:14px;font-weight:400;">Merge Sort</span></h1>
+    <div class="header-right">
+      <a href="../comparison.html">综合对比</a>
+      <button data-theme-toggle>主题</button>
+    </div>
+  </header>
+  <main class="app-main">
+    <div class="algo-grid">
+      <div>
+        <div class="panel">
+          <div class="panel-header">动态可视化</div>
+          <div id="viz"></div>
+          <div id="controls" class="viz-controls"></div>
+          <div id="stats" class="viz-stats"></div>
+        </div>
+        <div class="panel" style="margin-top:16px;">
+          <div class="panel-header">自定义输入</div>
+          <div class="panel-body" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input type="text" id="customInput" placeholder="如 5,2,8,1,3,9,4" style="flex:1;min-width:200px;">
+            <button class="primary" id="loadCustom">加载</button>
+            <button id="loadRandom">随机生成</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">C 语言实现</div>
+        <div id="code" class="code-area"></div>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <h2>关键指标</h2>
+      <div class="info-body">
+        <table class="complexity-table" id="metrics-table"></table>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <h2>算法原理</h2>
+      <div class="info-body" id="principle"></div>
+    </div>
+
+    <div class="info-section">
+      <h2>优点 / 缺点</h2>
+      <div class="info-body" id="pros-cons"></div>
+    </div>
+  </main>
+
+  <script src="../assets/js/algorithms.js"></script>
+  <script src="../assets/js/visualizer.js"></script>
+  <script src="../assets/js/code.js"></script>
+  <script>
+    const C_CODE = `#include <stdio.h>
+
+void merge(int arr[], int aux[], int lo, int mid, int hi) {
+    for (int k = lo; k <= hi; k++) aux[k] = arr[k];
+    int i = lo, j = mid + 1;
+    for (int k = lo; k <= hi; k++) {
+        if (i > mid) arr[k] = aux[j++];
+        else if (j > hi) arr[k] = aux[i++];
+        else if (aux[j] < aux[i]) arr[k] = aux[j++];
+        else arr[k] = aux[i++];
+    }
+}
+
+void merge_sort(int arr[], int aux[], int lo, int hi) {
+    if (lo >= hi) return;
+    int mid = (lo + hi) / 2;
+    merge_sort(arr, aux, lo, mid);
+    merge_sort(arr, aux, mid + 1, hi);
+    merge(arr, aux, lo, mid, hi);
+}
+
+void print_array(int arr[], int n) {
+    for (int i = 0; i < n; i++) {
+        printf("%d ", arr[i]);
+    }
+    printf("\\n");
+}
+
+int main(void) {
+    int a[] = {5, 2, 8, 1, 3, 9, 4, 7, 6};
+    int n = sizeof(a) / sizeof(a[0]);
+    int aux[9];
+    merge_sort(a, aux, 0, n - 1);
+    print_array(a, n);
+    return 0;
+}`;
+
+    const CODE_LINE_MAP = {
+    merge: (op) => {
+      if (op.type === 'note' && op.text.includes('分治')) return 16;
+      if (op.type === 'note' && op.text.includes('合并')) return 19;
+      if (op.type === 'mark' && op.role === 'pivot') return 4;
+      if (op.type === 'mark' && op.role === 'temp') return 5;
+      if (op.type === 'mark' && op.role === 'sorted') return 20;
+      if (op.type === 'set') return 9;
+      return null;
+    },
+    };
+
+
+    const meta = window.ALGO_META.find(m => m.id === 'merge');
+    document.getElementById('metrics-table').innerHTML = `
+      <tr><th>复杂度</th><th>值</th></tr>
+      <tr><td>最好</td><td>${meta.best}</td></tr>
+      <tr><td>平均</td><td>${meta.avg}</td></tr>
+      <tr><td>最坏</td><td>${meta.worst}</td></tr>
+      <tr><td>空间</td><td>${meta.space}</td></tr>
+      <tr><td>稳定性</td><td>${meta.stable ? '<span class="tag good">稳定</span>' : '<span class="tag bad">不稳定</span>'}</td></tr>
+      <tr><td>是否原地</td><td>${meta.inPlace ? '<span class="tag good">是</span>' : '<span class="tag bad">否</span>'}</td></tr>
+      <tr><td>是否自适应</td><td>${meta.adaptive ? '<span class="tag good">是</span>' : '<span class="tag bad">否</span>'}</td></tr>
+      <tr><td>适用规模</td><td>${meta.size}</td></tr>
+      <tr><td>典型应用</td><td>${meta.use}</td></tr>
+    `;
+    document.getElementById('principle').innerHTML = `
+      <p><strong>核心思想</strong>：分治法。将数组递归二分至子数组长度为 1，然后反复将两个有序子数组合并成一个更大的有序数组。</p>
+      <h3>执行过程</h3>
+      <ol style="padding-left:24px;margin-bottom:8px;">
+        <li><strong>分（divide）</strong>：将数组从中点一分为二，递归地对左右两半做归并排序</li>
+        <li><strong>合（merge）</strong>：将两个有序数组合并为一个有序数组（使用辅助数组）</li>
+        <li>递归终止条件：区间长度 ≤ 1（天然有序）</li>
+      </ol>
+      <h3>图示（n=8）</h3>
+      <pre style="background:var(--bg-elev-2);padding:8px;border-radius:4px;">分：[5,2,8,1,3,9,4,7]
+   [5,2,8,1]    [3,9,4,7]
+   [5,2] [8,1]  [3,9] [4,7]
+   [5][2] [8][1] [3][9] [4][7]
+合：合并 [5]+[2]=[2,5]   [8]+[1]=[1,8]
+   [2,5]+[1,8]=[1,2,5,8]  [3,9]+[4,7]=[3,4,7,9]
+   [1,2,5,8]+[3,4,7,9]=[1,2,3,4,5,7,8,9]</pre>
+      <h3>复杂度</h3>
+      <p>递归深度 O(log n)，每层合并 O(n)，故总 O(n log n)，最坏情况相同。</p>
+    `;
+    document.getElementById('pros-cons').innerHTML = `
+      <h3>✅ 优点</h3>
+      <ul>
+        <li>稳定排序：相等元素的相对位置不变</li>
+        <li>最坏 O(n log n)：性能有保证</li>
+        <li>适合链表排序（无需辅助空间）</li>
+        <li>适合外部排序：可分块读入/写出</li>
+        <li>天然并行：分治部分可并行执行</li>
+      </ul>
+      <h3>❌ 缺点</h3>
+      <ul>
+        <li>需要 O(n) 额外空间（最显著的缺点）</li>
+        <li>递归调用有栈开销</li>
+        <li>对小规模数据，常数比插入排序大（实际库中常对小段用插入排序）</li>
+      </ul>
+    `;
+
+    const lineMap = CODE_LINE_MAP.merge;
+    const codeContainer = document.getElementById('code');
+    const lineEls = window.highlightC(C_CODE, codeContainer);
+    const viz = new window.Visualizer(document.getElementById('viz'));
+    viz.bindControls(document.getElementById('controls'), document.getElementById('stats'));
+    const origOnStep = viz.onStep.bind(viz);
+    viz.onStep = (s) => {
+      origOnStep(s);
+      const op = viz.steps[viz.stepIdx];
+      if (op) {
+        const ln = lineMap(op);
+        if (ln) window.highlightCodeLine(lineEls, ln);
+      }
+    };
+
+    function loadArray(arr) {
+      const orig = arr.slice();
+      const work = arr.slice();
+      const steps = [];
+      for (const op of window.ALGORITHMS.merge(work)) steps.push(op);
+      viz.load(orig);
+      viz.setSteps(steps);
+    }
+    function randomArray(n = 12) {
+      return Array.from({ length: n }, () => Math.floor(Math.random() * 90) + 10);
+    }
+    document.getElementById('loadRandom').onclick = () => loadArray(randomArray());
+    document.getElementById('loadCustom').onclick = () => {
+      const v = document.getElementById('customInput').value;
+      const arr = v.split(/[,\s]+/).map(Number).filter(x => !isNaN(x));
+      if (arr.length) loadArray(arr);
+    };
+    loadArray(randomArray());
+
+    document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+    });
+  </script>
+</body>
+</html>

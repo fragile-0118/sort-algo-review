@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>综合对比 — 排序算法可视化</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body class="comparison-page">
+  <header class="app-header">
+    <h1><a href="index.html">←</a> 排序算法综合对比</h1>
+    <div class="header-right">
+      <a href="index.html">返回主页</a>
+      <button data-theme-toggle>主题</button>
+    </div>
+  </header>
+  <main class="app-main">
+    <div class="info-section">
+      <h2>📊 10 种算法综合摘要</h2>
+      <div class="info-body" style="overflow-x:auto;">
+        <table class="complexity-table" id="summary-table">
+          <thead id="summary-thead"></thead>
+          <tbody id="summary-tbody"></tbody>
+        </table>
+        <p style="margin-top:8px;font-size:13px;color:var(--text-muted);">点击列头排序 · 点击算法名进入详情页</p>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <h2>📈 理论复杂度曲线</h2>
+      <div class="info-body">
+        <svg id="complexity-svg" viewBox="0 0 700 360" style="width:100%;max-width:700px;height:auto;display:block;margin:0 auto;"></svg>
+        <p style="margin-top:8px;font-size:13px;color:var(--text-muted);">Y 轴为对数坐标；O(n²) 类（红/橙/黄）增长极快，O(n log n) 类（绿/青/蓝）次之，O(n) 类（紫/粉）线性增长。</p>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <h2>🏁 竞赛模式：同步运行</h2>
+      <div class="info-body">
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+          <label>数据规模 <input type="number" id="race-size" value="20" min="5" max="80" style="width:70px;"></label>
+          <label>选择算法
+            <select id="race-algos" multiple size="5" style="min-width:200px;vertical-align:middle;">
+              <option value="bubble" selected>冒泡排序</option>
+              <option value="selection">选择排序</option>
+              <option value="insertion" selected>插入排序</option>
+              <option value="shell">希尔排序</option>
+              <option value="merge">归并排序</option>
+              <option value="quick" selected>快速排序</option>
+              <option value="heap">堆排序</option>
+              <option value="counting">计数排序</option>
+              <option value="bucket">桶排序</option>
+              <option value="radix">基数排序</option>
+            </select>
+          </label>
+          <button class="primary" id="race-start">开始</button>
+          <button id="race-stop">停止</button>
+          <span id="race-status" style="margin-left:auto;color:var(--text-muted);"></span>
+        </div>
+        <div id="race-container" class="race-row"></div>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <h2>🎯 决策指南：选哪种算法？</h2>
+      <div class="info-body">
+        <div class="decision-form">
+          <label>数据规模 n ≈ <input type="number" id="dec-size" value="1000" min="0" style="width:100px;"></label>
+          <label>需要稳定排序？
+            <select id="dec-stable">
+              <option value="no">否</option>
+              <option value="yes">是</option>
+            </select>
+          </label>
+          <label>内存限制？
+            <select id="dec-memory">
+              <option value="loose">宽松（可用 O(n) 辅助）</option>
+              <option value="tight">紧张（仅 O(1) 或 O(log n)）</option>
+            </select>
+          </label>
+          <label>数据基本有序？
+            <select id="dec-nearly">
+              <option value="no">否</option>
+              <option value="yes">是</option>
+            </select>
+          </label>
+          <div id="decision-result" class="decision-result"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="assets/js/algorithms.js"></script>
+  <script src="assets/js/comparison.js"></script>
+  <script>
+    document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+    });
+  </script>
+</body>
+</html>

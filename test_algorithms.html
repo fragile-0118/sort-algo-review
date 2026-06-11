@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>算法单元测试</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <main class="app-main">
+    <h1>算法步骤生成器测试</h1>
+    <p>打开浏览器控制台查看结果。</p>
+    <pre id="out"></pre>
+  </main>
+  <script src="assets/js/algorithms.js"></script>
+  <script>
+    const out = document.getElementById('out');
+    const log = (s) => { console.log(s); out.textContent += s + '\n'; };
+
+    function runFinalArray(gen, arr) {
+      const a = arr.slice();
+      for (const _ of gen(a)) {}
+      return a;
+    }
+
+    const tests = [
+      { name: '空数组', arr: [] },
+      { name: '单元素', arr: [5] },
+      { name: '已排序', arr: [1,2,3,4,5] },
+      { name: '逆序',   arr: [5,4,3,2,1] },
+      { name: '含重复', arr: [3,1,4,1,5,9,2,6,5,3,5] },
+      { name: '随机',   arr: [7,3,9,1,5,2,8,4,6] },
+    ];
+    const algorithms = Object.keys(window.ALGORITHMS);
+    let pass = 0, fail = 0;
+    for (const algo of algorithms) {
+      log(`\n=== ${algo} ===`);
+      for (const t of tests) {
+        const result = runFinalArray(window.ALGORITHMS[algo], t.arr);
+        const ok = JSON.stringify(result) === JSON.stringify([...t.arr].sort((a,b)=>a-b));
+        if (ok) { pass++; log(`  ✓ ${t.name}: ${JSON.stringify(result)}`); }
+        else { fail++; log(`  ✗ ${t.name}: 期望 ${JSON.stringify([...t.arr].sort((a,b)=>a-b))} 实际 ${JSON.stringify(result)}`); }
+      }
+    }
+    log(`\n总计：${pass} 通过, ${fail} 失败`);
+  </script>
+</body>
+</html>
